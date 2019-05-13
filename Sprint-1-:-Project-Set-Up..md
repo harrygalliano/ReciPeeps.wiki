@@ -38,3 +38,4 @@ to the top of your spec_helper.rb file, underneath the require statements.
 ### To set up PostgreSQL: 
 1. Add `gem 'pg'` to your Gemfile, however, it should replace the sqlite3 gem that will already be in there if you're using rails set up. 
 
+We had issues with our simplecov and rspec setup. To fix this, we tightened the loop to find that it was raising errors during requiring files.
