@@ -1,4 +1,4 @@
-# Sprint 1: Monday Half day.
+# Sprint 1
 
 ## Setting Up Test Tech - Bart and Lauren. 
 
@@ -15,14 +15,14 @@ These technologies will allow us to check our test coverage and our code quality
 ### To set up Rspec: 
 1. Type `rspec --init` into your terminal in your project's root directory. This will create a .spec folder with a spec_helper file in it, along with a .rspec file. 
 2. For more appealing test results, add `--format documentation` to the .rspec file. 
-3. Add `gem 'rspec-rails'` to your Gemfile.
+3. Add `gem 'rspec'` to your Gemfile.
 
 ### To set up SimpleCov: 
 1. Add `require 'simpleCov'` and `require 'simplecov-console'`to your spec_helper.rb file.
 2. Add `SimpleCov.formatter = SimpleCov::Formatter::MultiFormatter.new([
   SimpleCov::Formatter::Console,
 ])
-SimpleCov.start`
+SimpleCov.start 'rails'`
 to the top of your spec_helper.rb file, underneath the require statements.
 
 ### To set up Rubocop: 
