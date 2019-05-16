@@ -71,7 +71,35 @@ After this, we need to set up the routes for making a new user. We go back to th
 ``` 
 This form collects the details and assigns them to the params for @user, which then gets made into an actual user which is cool. 
 
-We need to be able to cater for unsuccessful signups, seeing as we have a few restrictions. To do this, we'll adapt the controller to have an if statement that deals with the two alternatives. To do this, we added 
+We need to be able to cater for unsuccessful signups, seeing as we have a few restrictions. We wrote up a few feature and unit tests to make sure that only successful signups were saved, and that unsuccessful signups flashed a few errors. To do this, we'll adapt the controller to have an if statement that deals with the two alternatives. To do this, we added: 
+
+```  def create
+    @user = User.new(user_params)
+    if @user.save
+      flash[:success] = "Welcome to Recipeeps!"
+      redirect_to '/login'
+    else
+      render 'new'
+    end
+  end
+
+  private
+
+    def user_params
+      params.require(:user).permit(:name, :email, :password, :password_confirmation)
+    end
+``` 
+to the users controller. This allows us to save the successful signups with the correct information, and reload the page if it's not successful. In further depth, the user_params makes sure that only the data we want gets put forward to be saved, and can only be saved if we have all these parameters. We then made some additions to our sign up form, that flash a little built-in rails error if the params are empty ( add `class: 'form-control'` to the end of your text fields) and flash successful signup when you're in! After ensuring all tests were passing, we were able to move on to logging in.  
+
+## Logging in
+
+To log in and out, we needed to add sessions into the mix. This would allow an existing user to sign back into their account. Following the draft up of a few controller and model unit/ feature tests, we started the code to make what we need. To do this, we generated a sessions controller that would be responsible for managing logging in and out and added the following routes to our routes.rb file: 
+
+```  get    '/login',   to: 'sessions#new'
+  post   '/login',   to: 'sessions#create'
+  delete '/logout',  to: 'sessions#destroy'
+``` 
+This basically routes the urls to their corresponding methods (More rails magic). 
 
 
 
@@ -81,7 +109,7 @@ We need to be able to cater for unsuccessful signups, seeing as we have a few re
 
 ### DB Table Structure
 
-We diagramed the table structure that would back up our recipes and decided on a 3 table set up which would give the most flexibility. This translated to 3 models: recipe, ingredient, step which relate to a recipes, ingredients and steps table. A recipe has a 1 to many relationship with both ingredients and steps.
+We diagramed the table structure that would back up our recipes and decided on a 3 table set up which would give the most flexibility. This translated to 3 models: recipe, ingredient, a step which relate to a recipes, ingredients and steps table. A recipe has a 1 to many relationships with both ingredients and steps.
 
 ### Creating Recipe, Ingredient and Step controller (1 ingred and step per recipe)
 
