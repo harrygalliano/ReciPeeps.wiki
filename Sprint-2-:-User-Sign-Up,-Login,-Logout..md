@@ -4,9 +4,78 @@
 
 In order for users to have personalised access to ReciPeeps, we decided to work on account login functionality. This will allow users to see recipes, create new recipes, and have recipes attached to their account. Adding user account functionality is something Harry and I have never done before, so we both signed ourselves up to the job. We followed [this](https://www.railstutorial.org/book/sign_up) blog about Rails to set up what we needed. 
 
+### Modelling Users
+
+In order to have a user sign up, we first needed to make a user model that will capture the data about our users. We used the command `rails generate controller Users new` to make a user controller, that would hold the CRUD methods that Rails needs to process our user data. Using this command makes a little database table (along with other bunches of files) about the users a db/migrate file for the users (via magic - I'ma take a stab at the fact that if you ask for users, rails knows that you want a name and an email by default). The db/migrate files depict a timestamped transcript of what was added to the db in incremental steps, so every little thing you add, in little steps. Every time you add to the database, you'll get a new migrations file with the things you've added. Once your controller command makes your transcripts, use `rails db:migrate` to actually make the changes happen.
+
+Next step is to validate users, we don't want just any old accounts signing up - they've got to be real. What we needed to do is set up some specifications that the user's details have to abide by. Cause we added rspec, rails made a spec file for our model. We added some tests in there, and 'red to green'ed' our requirements. We created a load of tests to ensure that our user: 
+
+* had all details
+* had a legit email (with an @ sign) 
+* had a password longer than 6 characters long
+* had a matching password and password confirmation
+* accepted an email that had caps in them
+
+In order to pass these requirements, our user model looks like this: 
+
+```class User < ApplicationRecord
+  # before_save { self.email = email.downcase! }
+  validates :name,  presence: true, length: { maximum: 20 }
+ VALID_EMAIL_REGEX = /@/
+ validates :email, presence: true, length: { maximum: 60 },
+                   format: { with: VALID_EMAIL_REGEX },
+                   uniqueness: { case_sensitive: false }
+
+  has_secure_password
+  validates :password, presence: true, length: { minimum: 6 }
+end
+```
+
+What's happening here, is that the `validates` is another one of rails' magic methods. The presence: true part checks that it's not null, and the other features do their thing (I feel its rather self explanatory). One thing I will explain is the Regex as it's cool. Basically, the email regex is a set of requirements that an email can/ has to contain. We originally had a super long one but it caused us a little trouble, so in the end, we settled for just an @ sign. After we added all these components in, our tests on name, and email passed so all was dandy. 
+
+The next step following this, was to make a secure password. At the end of our user model, we have a line of code saying `has_secure_password`, and this is another rails method. This method allows a securely hashed password_digest attribute to be added to the database, helps the validation of the password / passowerd_confirmation, and adds an authenticate method which returns whether the user's password is correct or not. To make the changes to the database that this method needs, we ran `rails generate migration add_password_digest_to_users password_digest:string`. This made us a new migration with the new imposed changes, and running `rails db:migrate` made that change happen. The rails method `has_secure_password` uses a function called bcrypt, which makes your passwords a super long and hard to hack string. we added `gem 'bcrypt'` into our gemfile and ran `bundle install` to add this gem to our local repo. After refactoring our tests a bit, they were all passing for a secure password. To make sure all of this worked in functionality, we used `rails console` to actually make a new account and add it to our db. You could see in Table Plus (a program that makes looking at db's easy) that the password was incrypted and super long. 
+
 ### Sign Up
 
-In order to have a user sign up, we first needed to make a user model that will capture the data about our users. We used the command `rails generate controller Users new` to make a user controller, that would hold the CRUD methods that Rails needs to process our user data. Using this command makes a little database table about the users a db/migrate file for the users (via magic)
+So all is well, our program knows about a user, and if we make one, it adds it to the DB. However, it's not too useful if our users can't actually sign up on their own accord. The next step is to make the signup functionality on our app. 
+
+First of all, We need to add the `resources :users` to the config/routes.rb file. What this does is gives our users all the RESTful routes it needs (REST standing for Representational State Transfer)... basically, it gives you all the CRUD routes for your Users controller. This routing is pretty cool cause it basically links up a URL to an action for you. 
+
+Next we use the app/views/users/show.html.erb file that Rails has made for us, and we put in `<%= @user.name %>, <%= @user.email %>`. This will just give us a simple page showing our user info. Next, we go to the users_controller which is in charge of routing everything to where it needs to be. Under the show method, we added `@user = User.find(params[:id])`. Here we are making an instance variable which can be accessed by our show page. The value of this user is the current user's id. We also added a Gravitar to the show page, which assigns a picture to a users email, so that it follows them around the site. This was just for showing purposes.
+
+After this, we need to set up the routes for making a new user. We go back to the users_controller, and add `@user = User.new` to the new method in there. This basically assigns whatever is attached to the @user, to a new instance of user. To collect details, we'll need a form. So in app/views/users/new.html.erb, we'll add this form: 
+
+```
+<% provide(:title, 'Sign up') %>
+<h1>Sign up</h1>
+
+<div class="row">
+  <div class="col-md-6 col-md-offset-3">
+    <%= form_for(@user) do |f| %>
+      <%= f.label :name %>
+      <%= f.text_field :name %>
+
+      <%= f.label :email %>
+      <%= f.email_field :email %>
+
+      <%= f.label :password %>
+      <%= f.password_field :password %>
+
+      <%= f.label :password_confirmation, "Confirmation" %>
+      <%= f.password_field :password_confirmation %>
+
+      <%= f.submit "Create my account", class: "btn btn-primary" %>
+    <% end %>
+  </div>
+</div>
+``` 
+This form collects the details and assigns them to the params for @user, which then gets made into an actual user which is cool. 
+
+We need to be able to cater for unsuccessful signups, seeing as we have a few restrictions. To do this, we'll adapt the controller to have an if statement that deals with the two alternatives. To do this, we added 
+
+
+
+
 
 ## Recipe Cards - Bart and Andy
 
