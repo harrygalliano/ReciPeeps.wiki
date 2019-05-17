@@ -91,7 +91,7 @@ We need to be able to cater for unsuccessful signups, seeing as we have a few re
 ``` 
 to the users controller. This allows us to save the successful signups with the correct information, and reload the page if it's not successful. In further depth, the user_params makes sure that only the data we want gets put forward to be saved, and can only be saved if we have all these parameters. We then made some additions to our sign up form, that flash a little built-in rails error if the params are empty ( add `class: 'form-control'` to the end of your text fields) and flash successful signup when you're in! After ensuring all tests were passing, we were able to move on to logging in.  
 
-## Logging in and out
+### Logging in and out
 
 To log in and out, we needed to add sessions into the mix. This would allow an existing user to sign back into their account. Following the draft up of a few controller unit/ feature tests, we started the code to make what we need. To do this, we generated a sessions controller that would be responsible for managing logging in and out and added the following routes to our routes.rb file: 
 
