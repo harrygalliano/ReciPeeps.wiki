@@ -91,18 +91,33 @@ We need to be able to cater for unsuccessful signups, seeing as we have a few re
 ``` 
 to the users controller. This allows us to save the successful signups with the correct information, and reload the page if it's not successful. In further depth, the user_params makes sure that only the data we want gets put forward to be saved, and can only be saved if we have all these parameters. We then made some additions to our sign up form, that flash a little built-in rails error if the params are empty ( add `class: 'form-control'` to the end of your text fields) and flash successful signup when you're in! After ensuring all tests were passing, we were able to move on to logging in.  
 
-## Logging in
+## Logging in and out
 
-To log in and out, we needed to add sessions into the mix. This would allow an existing user to sign back into their account. Following the draft up of a few controller and model unit/ feature tests, we started the code to make what we need. To do this, we generated a sessions controller that would be responsible for managing logging in and out and added the following routes to our routes.rb file: 
+To log in and out, we needed to add sessions into the mix. This would allow an existing user to sign back into their account. Following the draft up of a few controller unit/ feature tests, we started the code to make what we need. To do this, we generated a sessions controller that would be responsible for managing logging in and out and added the following routes to our routes.rb file: 
 
 ```  get    '/login',   to: 'sessions#new'
   post   '/login',   to: 'sessions#create'
   delete '/logout',  to: 'sessions#destroy'
 ``` 
-This basically routes the urls to their corresponding methods (More rails magic). 
+This basically routes the urls to their corresponding methods (More rails magic). The next step is to make a view for the user log in form, to do this we added in another form to the app/views/sessions/new.html.erb file (similar to the last one). This results in a params hash which we'll use to authenticate the user. We added in this code: 
 
+```  def create
+    user = User.find_by(email: params[:session][:email].downcase)
+    if user && user.authenticate(params[:session][:password])
+      log_in user
+      redirect_to user
+    else
+      flash[:danger] = 'Invalid email/password combination'
+      redirect_to '/login'
+    end
+  end
 
-
+  def destroy
+    log_out
+    redirect_to '/login'
+  end
+```
+And what this does is take the user params from the form and compare them against the ones we have in the database, and deal with the request depending on the outcome of user.authenticate We have some helper methods in here such as log_in and log_out, they're defined in the sessions helper files and they basically do what they say. To make the sessions helpers work, you'll need to put `include SessionsHelper` in the application_controller.rb file. All that needed to be done after this was to link up the buttons and such in our views to these methods, and the rest is magic. 
 
 
 ## Recipe Cards - Bart and Andy
